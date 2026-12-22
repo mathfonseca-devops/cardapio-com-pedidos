@@ -1,6 +1,6 @@
 # Cardápio com Pedidos
 
-**Autor do projeto e da documentação: Matheus Luiz Fonseca Santos**
+**Autor do projeto e da documentação: Matheus Fonseca**
 
 Aplicação web de cardápio digital com pedido pelo cliente, pensado para
 restaurantes, bares e estabelecimentos de atendimento em mesa. O cliente
