@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cardápio com Pedidos — teste</title>
+<style>
+  :root{--bg:#14100c;--card:#211a13;--line:#3a2f22;--txt:#f5ead9;--mut:#c9b896;--acc:#f2b234;--ok:#57c785;--bad:#e0655a}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+  header{padding:20px 16px 8px;max-width:980px;margin:auto}
+  h1{margin:0;font-size:28px} .sub{color:var(--mut);margin:6px 0 0}
+  .aviso{background:#2c2113;border:1px solid var(--acc);border-radius:10px;padding:10px 12px;margin:14px auto;max-width:980px;font-size:14px}
+  nav{display:flex;gap:8px;flex-wrap:wrap;max-width:980px;margin:10px auto;padding:0 16px}
+  nav button,.btn{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:10px 16px;cursor:pointer;font-size:15px}
+  nav button.ativo{background:var(--acc);color:#1c1408;font-weight:700}
+  main{max-width:980px;margin:auto;padding:8px 16px 90px}
+  section{display:none} section.ativo{display:block}
+  h2{margin:22px 0 10px;font-size:20px;color:var(--acc)}
+  .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .item,.pedido,.comanda{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .item b{display:block;font-size:16px}.item p{color:var(--mut);font-size:14px;margin:6px 0}
+  .preco{font-weight:800}.estacao{font-size:12px;text-transform:uppercase;color:var(--mut)}
+  .linha{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px}
+  .qtd button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#171209;color:var(--txt);font-size:18px;cursor:pointer}
+  input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#171209;color:var(--txt);margin:6px 0 12px;font-size:16px}
+  label{font-size:14px;color:var(--mut)}
+  .enviar{width:100%;background:var(--acc);color:#1c1408;font-weight:800;border:0;border-radius:12px;padding:16px;font-size:17px;cursor:pointer}
+  .status{font-size:12px;font-weight:800;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:#171209;border:1px solid var(--line)}
+  .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.acoes button{padding:8px 10px;border-radius:8px}
+  .vazio{color:var(--mut)} .total{font-size:19px;font-weight:800;text-align:right;margin:12px 0}
+  footer{max-width:980px;margin:auto;padding:0 16px 30px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cardápio com Pedidos</h1>
+  <p class="sub">Protótipo de teste — autor: Matheus Luiz Fonseca Santos</p>
+</header>
+<div class="aviso" style="margin-left:16px;margin-right:16px">Teste local: os pedidos ficam guardados neste navegador. Login Google/Facebook e sincronização entre aparelhos entram na versão com servidor. Use apenas dados fictícios.</div>
+<nav>
+  <button data-aba="cliente" class="ativo">Cliente</button>
+  <button data-aba="pedidos">Copa / Cozinha</button>
+  <button data-aba="recepcao">Recepção</button>
+  <button data-aba="caixa">Caixa</button>
+</nav>
+<main>
+  <section id="cliente" class="ativo">
+    <div id="cardapio"></div>
+    <h2>Seu pedido</h2>
+    <div id="carrinho" class="vazio">Carrinho vazio. Adicione itens do cardápio.</div>
+    <div class="total" id="total"></div>
+    <label>Número da mesa<input id="mesa" inputmode="numeric" placeholder="Ex.: 7"></label>
+    <label>Número do cartão / comanda<input id="cartao" inputmode="numeric" placeholder="Ex.: 101"></label>
+    <label>Nome (opcional)<input id="nome" placeholder="Seu nome"></label>
+    <label>Observação<textarea id="obs" rows="2" placeholder="Ex.: sem cebola, gelo e limão"></textarea></label>
+    <button class="enviar" id="enviar">Enviar pedido para copa/cozinha</button>
+    <p id="msg"></p>
+  </section>
+
+  <section id="pedidos">
+    <h2>Copa</h2><div id="lista-copa" class="grade"></div>
+    <h2>Cozinha</h2><div id="lista-cozinha" class="grade"></div>
+  </section>
+
+  <section id="recepcao">
+    <h2>Recepção — vincular cartão ao cliente</h2>
+    <p class="vazio">Demonstração: CPF e telefone são mascarados antes de guardar. Não use dados reais neste teste.</p>
+    <label>Número do cartão<input id="r-cartao" inputmode="numeric"></label>
+    <label>Nome do cliente<input id="r-nome"></label>
+    <label>CPF (fictício)<input id="r-cpf" inputmode="numeric" placeholder="000.000.000-00"></label>
+    <label>Telefone (fictício)<input id="r-tel" inputmode="tel" placeholder="(00) 90000-0000"></label>
+    <button class="enviar" id="r-salvar">Cadastrar cartão</button>
+    <div id="r-lista" style="margin-top:16px"></div>
+  </section>
+
+  <section id="caixa">
+    <h2>Caixa — comandas abertas</h2>
+    <div id="lista-caixa" class="grade"></div>
+  </section>
+</main>
+<footer>Desenho aprovado: cliente com login Google/Facebook, funcionário com login local criado pelo caixa, recepção cadastra cartão (nome/CPF/telefone), comanda por QR Code, copa/cozinha recebem o pedido e o caixa fecha pela comanda e mesa.</footer>
+
+<script>
+const MENU=[
+ {cat:"Bebidas",nome:"Chopp 500 ml",desc:"Gelado, colarinho cremoso",preco:16.9,estacao:"copa"},
+ {cat:"Bebidas",nome:"Caipirinha de limão",desc:"Cachaça, limão e açúcar",preco:24.9,estacao:"copa"},
+ {cat:"Bebidas",nome:"Refrigerante lata",desc:"350 ml, vários sabores",preco:8.9,estacao:"copa"},
+ {cat:"Bebidas",nome:"Suco natural",desc:"Laranja, limão ou maracujá",preco:12.9,estacao:"copa"},
+ {cat:"Petiscos",nome:"Porção de fritas",desc:"Com queijo e bacon (opcional)",preco:34.9,estacao:"cozinha"},
+ {cat:"Petiscos",nome:"Bolinho de aipim",desc:"8 unidades, molho da casa",preco:29.9,estacao:"cozinha"},
+ {cat:"Pratos",nome:"Picado individual",desc:"Carne, fritas, farofa e molho",preco:50.9,estacao:"cozinha"},
+ {cat:"Pratos",nome:"Xis salada",desc:"Pão prensado, carne, queijo e salada",preco:27.9,estacao:"cozinha"},
+ {cat:"Sobremesas",nome:"Pudim de leite",desc:"Fatia com calda de caramelo",preco:14.9,estacao:"cozinha"},
+ {cat:"Sobremesas",nome:"Sorvete 2 bolas",desc:"Creme, chocolate ou morango",preco:16.9,estacao:"copa"}
+];
+const $=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const gravar=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let carrinho={};
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("ativo"));
+  document.querySelectorAll("section").forEach(x=>x.classList.remove("ativo"));
+  b.classList.add("ativo"); $(b.dataset.aba).classList.add("ativo"); render();
+});
+
+function renderCardapio(){
+  const cats=[...new Set(MENU.map(i=>i.cat))];
+  $("cardapio").innerHTML=cats.map(c=>`<h2>${c}</h2><div class="grade">`+
+    MENU.map((i,idx)=>i.cat!==c?"":`<div class="item"><span class="estacao">${i.estacao}</span><b>${i.nome}</b><p>${i.desc}</p>
+      <div class="linha"><span class="preco">${brl(i.preco)}</span>
+      <span class="qtd"><button onclick="mudar(${idx},-1)">−</button> ${carrinho[idx]||0} <button onclick="mudar(${idx},1)">+</button></span></div></div>`).join("")+"</div>").join("");
+  const itens=Object.entries(carrinho).filter(([,q])=>q>0);
+  $("carrinho").innerHTML=itens.length?itens.map(([idx,q])=>`<div class="linha"><span>${q} × ${MENU[idx].nome} <span class="estacao">(${MENU[idx].estacao})</span></span><b>${brl(MENU[idx].preco*q)}</b></div>`).join(""):"Carrinho vazio. Adicione itens do cardápio.";
+  $("carrinho").className=itens.length?"":"vazio";
+  const total=itens.reduce((s,[idx,q])=>s+MENU[idx].preco*q,0);
+  $("total").textContent=itens.length?"Total: "+brl(total):"";
+}
+function mudar(idx,d){carrinho[idx]=Math.max(0,(carrinho[idx]||0)+d);renderCardapio();}
+
+$("enviar").onclick=()=>{
+  const itens=Object.entries(carrinho).filter(([,q])=>q>0).map(([idx,q])=>({...MENU[idx],qtd:q}));
+  if(!itens.length){$("msg").textContent="Adicione pelo menos um item.";return;}
+  if(!$("mesa").value.trim()||!$("cartao").value.trim()){$("msg").textContent="Informe a mesa e o número do cartão/comanda.";return;}
+  const pedidos=ler("pedidos",[]);
+  const pedido={id:pedidos.length?Math.max(...pedidos.map(p=>p.id))+1:1,mesa:$("mesa").value.trim(),cartao:$("cartao").value.trim(),
+    nome:$("nome").value.trim(),obs:$("obs").value.trim(),hora:new Date().toLocaleTimeString("pt-BR"),
+    total:itens.reduce((s,i)=>s+i.preco*i.qtd,0),fechado:false,
+    estacoes:{copa:{status:"novo",itens:itens.filter(i=>i.estacao==="copa")},
+              cozinha:{status:"novo",itens:itens.filter(i=>i.estacao==="cozinha")}}};
+  pedidos.push(pedido);gravar("pedidos",pedidos);carrinho={};$("obs").value="";
+  $("msg").textContent=`Pedido #${pedido.id} enviado. Bebidas caíram na copa e comidas na cozinha.`;
+  renderCardapio();
+};
+
+function renderPedidos(){
+  const pedidos=ler("pedidos",[]).filter(p=>!p.fechado);
+  for(const est of ["copa","cozinha"]){
+    const lista=pedidos.filter(p=>p.estacoes[est].itens.length);
+    $("lista-"+est).innerHTML=lista.length?lista.map(p=>`<div class="pedido">
+      <div class="linha"><b>Pedido #${p.id} · Mesa ${p.mesa}</b><span class="status">${p.estacoes[est].status}</span></div>
+      <p class="vazio">Cartão ${p.cartao}${p.nome?" · "+p.nome:""} · ${p.hora}</p>
+      ${p.estacoes[est].itens.map(i=>`<div class="linha"><span>${i.qtd} × ${i.nome}</span></div>`).join("")}
+      ${p.obs?`<p>Obs.: ${p.obs}</p>`:""}
+      <div class="acoes">${["preparando","pronto","entregue"].map(s=>`<button class="btn" onclick="statusPedido(${p.id},'${est}','${s}')">${s}</button>`).join("")}</div>
+    </div>`).join(""):'<p class="vazio">Nenhum pedido nesta estação.</p>';
+  }
+}
+function statusPedido(id,est,s){const p=ler("pedidos",[]);const x=p.find(y=>y.id===id);if(x){x.estacoes[est].status=s;gravar("pedidos",p);renderPedidos();}}
+
+const mascara=v=>{const d=v.replace(/\D/g,"");return d.length>2?"***.***.***-"+d.slice(-2):"***";};
+$("r-salvar").onclick=()=>{
+  if(!$("r-cartao").value.trim()||!$("r-nome").value.trim()){alert("Informe cartão e nome.");return;}
+  const c=ler("cartoes",[]);c.push({cartao:$("r-cartao").value.trim(),nome:$("r-nome").value.trim(),cpf:mascara($("r-cpf").value),tel:mascara($("r-tel").value)});
+  gravar("cartoes",c);["r-cartao","r-nome","r-cpf","r-tel"].forEach(id=>$(id).value="");renderRecepcao();
+};
+function renderRecepcao(){
+  const c=ler("cartoes",[]);
+  $("r-lista").innerHTML=c.length?c.map(x=>`<div class="comanda"><b>Cartão ${x.cartao}</b> — ${x.nome}<br><span class="vazio">CPF ${x.cpf} · Telefone ${x.tel}</span></div>`).join(""):'<p class="vazio">Nenhum cartão cadastrado neste teste.</p>';
+}
+function renderCaixa(){
+  const pedidos=ler("pedidos",[]).filter(p=>!p.fechado);
+  const porCartao={};pedidos.forEach(p=>{(porCartao[p.cartao]??=[]).push(p)});
+  const chaves=Object.keys(porCartao);
+  $("lista-caixa").innerHTML=chaves.length?chaves.map(k=>{
+    const ps=porCartao[k],total=ps.reduce((s,p)=>s+p.total,0);
+    return `<div class="comanda"><b>Comanda/cartão ${k}</b><p class="vazio">Mesa(s): ${[...new Set(ps.map(p=>p.mesa))].join(", ")} · ${ps.length} pedido(s)</p>
+      <div class="total">${brl(total)}</div>
+      <button class="btn" onclick="fechar('${k}')">Fechar conta e liberar cartão</button></div>`;
+  }).join(""):'<p class="vazio">Nenhuma comanda aberta.</p>';
+}
+function fechar(cartao){const p=ler("pedidos",[]);p.forEach(x=>{if(x.cartao===cartao)x.fechado=true});gravar("pedidos",p);render();}
+function render(){renderCardapio();renderPedidos();renderRecepcao();renderCaixa();}
+render();
+</script>
+</body>
+</html>
